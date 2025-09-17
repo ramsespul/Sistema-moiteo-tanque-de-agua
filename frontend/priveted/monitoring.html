@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoreo en Tiempo Real - Sistema de Bombeo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navegación Superior -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Monitoreo</h1>
+                    <span class="ml-4 text-sm text-gray-500">Parque Residencial Bella Vista</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="../public/login.html" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="ml-2">Salir</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Panel de Navegación -->
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+            <a href="dashboard.html" class="nav-item bg-blue-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-blue-600">
+                <i class="fas fa-tachometer-alt mr-2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="monitoring.html" class="nav-item bg-green-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-green-600">
+                <i class="fas fa-chart-line mr-2"></i>
+                <span>Monitoreo</span>
+            </a>
+            <a href="control.html" class="nav-item bg-purple-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-purple-600">
+                <i class="fas fa-sliders-h mr-2"></i>
+                <span>Control</span>
+            </a>
+            <a href="historial.html" class="nav-item bg-yellow-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-yellow-600">
+                <i class="fas fa-history mr-2"></i>
+                <span>Historial</span>
+            </a>
+            <a href="manterimiento.html" class="nav-item bg-red-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-red-600">
+                <i class="fas fa-tools mr-2"></i>
+                <span>Mantenimiento</span>
+            </a>
+            <a href="user.html" class="nav-item bg-indigo-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-indigo-600">
+                <i class="fas fa-users mr-2"></i>
+                <span>Usuarios</span>
+            </a>
+        </div>
+
+        <!-- Header -->
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Monitoreo en Tiempo Real</h1>
+            <p class="mt-2 text-gray-600">Sistema de Bombeo - Última actualización: <span id="lastUpdate" class="font-medium">...</span></p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-sm p-8 lg:col-span-2">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-8">Nivel Actual del Tanque</h2>
+                <div class="flex items-center space-x-6">
+                    <i class="fas fa-tint text-blue-600 text-6xl"></i>
+                    <div>
+                        <p class="text-xl font-medium text-gray-700">Nivel de Agua:</p>
+                        <p id="currentWaterLevel" class="text-4xl font-bold text-blue-900">--%</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Gráfico Histórico -->
+            <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">Niveles de Agua - Histórico</h2>
+                    <div class="flex space-x-3">
+                        <button onclick="changeTimeRange('24h')" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors">
+                            Últimas 24h
+                        </button>
+                        <button onclick="changeTimeRange('7d')" class="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors">
+                            Últimos 7 días
+                        </button>
+                    </div>
+                </div>
+                <div class="h-80">
+                    <canvas id="waterLevelChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Registro de Eventos -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Registro de Eventos</h2>
+                <div class="overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha/Hora</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Evento</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eventLog" class="divide-y divide-gray-200">
+                                <!-- Los eventos se agregarán aquí dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- Centro de Notificaciones -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Notificaciones del Sistema</h2>
+                <div id="notificationCenter" class="space-y-4">
+                    <!-- Las notificaciones se agregarán aquí dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // [El resto del código JavaScript se mantiene igual...]
+        // Configuración del gráfico de niveles de agua
+        const ctx = document.getElementById('waterLevelChart').getContext('2d');
+        const waterLevelChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Nivel de Agua (%)',
+                    data: [],
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: value => `${value}%`
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                }
+            }
+        });
+
+        // Cambiar rango de tiempo
+        function changeTimeRange(range) {
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(btn => {
+                if (btn.textContent.includes(range === '24h' ? '24h' : '7')) {
+                    btn.classList.remove('bg-gray-200', 'text-gray-700');
+                    btn.classList.add('bg-blue-600', 'text-white');
+                } else if (btn.textContent.includes(range === '24h' ? '7' : '24h')) {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('bg-gray-200', 'text-gray-700');
+                }
+            });
+
+            fetchWaterLevelHistory(range);
+        }
+
+        // Fetch historical water level data from backend API
+        function fetchWaterLevelHistory(range) {
+            // Simulación de datos históricos
+            const data = [];
+            const now = new Date();
+            const points = range === '24h' ? 24 : 168; // 24 horas o 7 días (7*24)
+            
+            for (let i = points; i >= 0; i--) {
+                const timestamp = new Date(now - i * 3600000); // Resta horas
+                data.push({
+                    timestamp: timestamp,
+                    level: Math.floor(Math.random() * 30) + 60 // Nivel entre 60% y 90%
+                });
+            }
+
+            const labels = data.map(item => {
+                const date = new Date(item.timestamp);
+                if (range === '24h') {
+                    return date.getHours().toString().padStart(2, '0') + ':00';
+                } else {
+                    return `Día ${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:00`;
+                }
+            });
+            const levels = data.map(item => item.level);
+
+            waterLevelChart.data.labels = labels;
+            waterLevelChart.data.datasets[0].data = levels;
+            waterLevelChart.update();
+        }
+
+        // Agregar evento al registro
+        function addEvent(event, status) {
+            const eventLog = document.getElementById('eventLog');
+            const row = document.createElement('tr');
+            const now = new Date().toLocaleString();
+            
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${now}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${event}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                        status === 'Activo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }">
+                        ${status}
+                    </span>
+                </td>
+            `;
+            
+            eventLog.insertBefore(row, eventLog.firstChild);
+            if (eventLog.children.length > 8) {
+                eventLog.removeChild(eventLog.lastChild);
+            }
+        }
+
+        // Agregar notificación
+        function addNotification(message, type = 'info') {
+            const notificationCenter = document.getElementById('notificationCenter');
+            const notification = document.createElement('div');
+            
+            const types = {
+                info: 'bg-blue-50 border-blue-200 text-blue-800',
+                warning: 'bg-yellow-50 border-yellow-200 text-yellow-800',
+                error: 'bg-red-50 border-red-200 text-red-800',
+                success: 'bg-green-50 border-green-200 text-green-800'
+            };
+
+            notification.className = `p-4 rounded-lg border ${types[type]} relative animate-fade-in`;
+            notification.innerHTML = `
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <i class="fas ${
+                            type === 'info' ? 'fa-info-circle' :
+                            type === 'warning' ? 'fa-exclamation-triangle' :
+                            type === 'error' ? 'fa-exclamation-circle' :
+                            'fa-check-circle'
+                        } mt-0.5"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-auto pl-3">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            notificationCenter.insertBefore(notification, notificationCenter.firstChild);
+            setTimeout(() => notification.remove(), 8000);
+        }
+
+        // Actualizar fecha y hora
+        function updateDateTime() {
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+        }
+        
+        // Actualizar nivel de agua actual
+        function updateCurrentWaterLevel(level) {
+            // Update water level display
+            document.getElementById('currentWaterLevel').textContent = `${level}%`;
+            
+            // Update last update time
+            updateDateTime();
+        }
+
+        // Inicialización y simulación
+        changeTimeRange('24h');
+        updateDateTime();
+
+        // WebSocket connection to receive real water level updates
+        const ws = new WebSocket('ws://localhost:8000');
+
+        ws.onopen = () => {
+            console.log('✅ Conectado al servidor WebSocket para monitoreo');
+            addNotification('Conexión WebSocket establecida', 'success');
+        };
+
+        ws.onerror = (error) => {
+            console.error('❌ Error en WebSocket:', error);
+            addNotification('Error en la conexión WebSocket', 'error');
+        };
+
+        ws.onclose = () => {
+            console.log('❌ Desconectado del servidor WebSocket');
+            addNotification('Conexión WebSocket cerrada', 'warning');
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'WATER_LEVEL') {
+                updateCurrentWaterLevel(data.level);
+                addEvent('Nivel de agua actualizado', 'Activo');
+            }
+        };
+
+        // Actualizar fecha y hora periódicamente
+        setInterval(updateDateTime, 1000);
+
+        // Simulación de notificaciones del sistema
+        setInterval(() => {
+            if (Math.random() > 0.85) {
+                const notifications = [
+                    { message: 'Mantenimiento programado para mañana', type: 'info' },
+                    { message: 'Error en sensor de presión', type: 'error' },
+                    { message: 'Revisión de sistema completada', type: 'success' }
+                ];
+                const randomNotification = notifications[Math.floor(Math.random() * notifications.length)];
+                addNotification(randomNotification.message, randomNotification.type);
+            }
+        }, 10000);
+    </script>
+</body>
+</html>

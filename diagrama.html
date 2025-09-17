@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagrama de Flujo - Sistema de Bombeo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Mermaid -->
+    <script src="https://unpkg.com/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            transform: translateY(-2px);
+        }
+        .diagram-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navegación Superior -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Diagrama de Flujo</h1>
+                    <span class="ml-4 text-sm text-gray-500">Parque Residencial Bella Vista</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="../public/login.html" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="ml-2">Salir</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Panel de Navegación -->
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+            <a href="dashboard.html" class="nav-item bg-blue-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-blue-600">
+                <i class="fas fa-tachometer-alt mr-2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="monitoring.html" class="nav-item bg-green-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-green-600">
+                <i class="fas fa-chart-line mr-2"></i>
+                <span>Monitoreo</span>
+            </a>
+            <a href="control.html" class="nav-item bg-purple-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-purple-600">
+                <i class="fas fa-sliders-h mr-2"></i>
+                <span>Control</span>
+            </a>
+            <a href="historial.html" class="nav-item bg-yellow-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-yellow-600">
+                <i class="fas fa-history mr-2"></i>
+                <span>Historial</span>
+            </a>
+            <a href="manterimiento.html" class="nav-item bg-red-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-red-600">
+                <i class="fas fa-tools mr-2"></i>
+                <span>Mantenimiento</span>
+            </a>
+            <a href="user.html" class="nav-item bg-indigo-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-indigo-600">
+                <i class="fas fa-users mr-2"></i>
+                <span>Usuarios</span>
+            </a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 gap-6">
+            <!-- Diagrama de Flujo -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">Diagrama de Flujo del Usuario</h2>
+                </div>
+                <div class="diagram-container">
+                    <pre class="mermaid">
+                        flowchart TD
+                            A([Inicio]) --> B[Dashboard]
+                            B --> C{Seleccionar Módulo}
+                            
+                            C -->|Monitoreo| D[Ver Estado del Sistema]
+                            D --> D1[Nivel de Agua]
+                            D --> D2[Presión]
+                            D --> D3[Consumo Energético]
+                            D --> D4{¿Alertas?}
+                            D4 -->|Sí| D5[Notificar]
+                            D4 -->|No| D
+                            
+                            C -->|Control| E[Gestión de Bomba]
+                            E --> E1{Modo}
+                            E1 -->|Manual| E2[Encender/Apagar]
+                            E1 -->|Automático| E3[Configurar Parámetros]
+                            E3 --> E4[Establecer Niveles]
+                            E2 --> E5[Confirmar Acción]
+                            E4 --> E5
+                            
+                            C -->|Historial| F[Consultar Registros]
+                            F --> F1[Filtrar por Fecha]
+                            F1 --> F2[Ver Detalles]
+                            F2 --> F3[Exportar PDF]
+                            
+                            C -->|Mantenimiento| G[Gestionar Mantenimiento]
+                            G --> G1[Ver Programación]
+                            G --> G2[Agregar Mantenimiento]
+                            G --> G3[Actualizar Estado]
+                            G1 --> G4[Exportar Reporte]
+                            
+                            C -->|Usuarios| H[Administrar Usuarios]
+                            H --> H1[Gestionar Accesos]
+                            H --> H2[Asignar Roles]
+                            H --> H3[Actualizar Datos]
+                            
+                            style A fill:#4299e1,stroke:#2b6cb0,stroke-width:2px
+                            style B fill:#48bb78,stroke:#2f855a,stroke-width:2px
+                            style C fill:#9f7aea,stroke:#6b46c1,stroke-width:2px
+                            style D,E,F,G,H fill:#ed8936,stroke:#c05621,stroke-width:2px
+                            style D4,E1 fill:#48bb78,stroke:#2f855a,stroke-width:2px
+                    </pre>
+                </div>
+            </div>
+
+            <!-- Leyenda -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Leyenda</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-blue-500 rounded mr-2"></div>
+                        <span class="text-sm text-gray-600">Inicio/Fin</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                        <span class="text-sm text-gray-600">Punto de Entrada</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-purple-500 rounded mr-2"></div>
+                        <span class="text-sm text-gray-600">Decisión Principal</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-orange-500 rounded mr-2"></div>
+                        <span class="text-sm text-gray-600">Módulos del Sistema</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            flowchart: {
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>

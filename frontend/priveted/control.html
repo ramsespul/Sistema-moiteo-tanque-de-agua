@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Manual/Automático - Sistema de Bombeo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover {
+            transform: translateY(-2px);
+        }
+        /* Estilo para el toggle switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #2563eb;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #2563eb;
+        }
+        .toggle-label {
+            transition: background-color 0.2s ease-in;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navegación Superior -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Control Manual/Automático</h1>
+                    <span class="ml-4 text-sm text-gray-500">Parque Residencial Bella Vista</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="../public/login.html" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="ml-2">Salir</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Panel de Navegación -->
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+            <a href="dashboard.html" class="nav-item bg-blue-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-blue-600">
+                <i class="fas fa-tachometer-alt mr-2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="monitoring.html" class="nav-item bg-green-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-green-600">
+                <i class="fas fa-chart-line mr-2"></i>
+                <span>Monitoreo</span>
+            </a>
+            <a href="control.html" class="nav-item bg-purple-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-purple-600">
+                <i class="fas fa-sliders-h mr-2"></i>
+                <span>Control</span>
+            </a>
+            <a href="historial.html" class="nav-item bg-yellow-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-yellow-600">
+                <i class="fas fa-history mr-2"></i>
+                <span>Historial</span>
+            </a>
+            <a href="manterimiento.html" class="nav-item bg-red-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-red-600">
+                <i class="fas fa-tools mr-2"></i>
+                <span>Mantenimiento</span>
+            </a>
+            <a href="user.html" class="nav-item bg-indigo-500 text-white rounded-lg p-4 flex items-center justify-center shadow-md hover:bg-indigo-600">
+                <i class="fas fa-users mr-2"></i>
+                <span>Usuarios</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Estado del Sistema -->
+        <div class="mb-6">
+            <p class="text-gray-600">Última actualización: <span id="lastUpdate" class="font-medium">...</span></p>
+            <p class="text-gray-600">Estado actual: <span id="pumpStatus" class="font-medium text-green-600">Operativo</span></p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Control Manual -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">Control Manual</h2>
+                    <span class="text-sm text-gray-500">Solo Administrador</span>
+                </div>
+                <div class="space-y-6">
+                    <!-- Estado actual de la bomba -->
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-pump text-blue-600 text-2xl"></i>
+                            <span class="text-gray-700">Estado de la Bomba:</span>
+                        </div>
+                        <span id="currentPumpState" class="font-medium text-green-600">Apagada</span>
+                    </div>
+                    
+                    <!-- Botón de control -->
+                    <button id="pumpToggle" onclick="togglePump()" class="w-full py-3 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2">
+                        <i class="fas fa-power-off"></i>
+                        <span>Encender Bomba</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Control Automático -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">Control Automático</h2>
+                    <div class="relative inline-block w-12 mr-2 align-middle select-none">
+                        <input type="checkbox" id="autoMode" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                        <label for="autoMode" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <p class="text-sm text-gray-600 mb-4">El modo automático controlará la bomba basándose en los umbrales configurados.</p>
+                        <div id="autoStatus" class="text-green-600 font-medium">Modo Automático Desactivado</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuración de Umbrales -->
+            <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Configuración de Umbrales</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Umbral Mínimo -->
+                    <div class="space-y-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            Nivel Mínimo del Agua
+                        </label>
+                        <div class="flex items-center space-x-4">
+                            <input type="range" id="minLevel" min="0" max="100" value="20" 
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            <span id="minLevelValue" class="text-sm font-medium text-gray-900 min-w-[4rem]">20%</span>
+                        </div>
+                        <p class="text-sm text-gray-500">La bomba se encenderá cuando el nivel esté por debajo de este valor</p>
+                    </div>
+
+                    <!-- Umbral Máximo -->
+                    <div class="space-y-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            Nivel Máximo del Agua
+                        </label>
+                        <div class="flex items-center space-x-4">
+                            <input type="range" id="maxLevel" min="0" max="100" value="80"
+                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            <span id="maxLevelValue" class="text-sm font-medium text-gray-900 min-w-[4rem]">80%</span>
+                        </div>
+                        <p class="text-sm text-gray-500">La bomba se apagará cuando el nivel alcance este valor</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Horarios de Operación -->
+            <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">Horarios de Operación</h2>
+                    <button type="button" onclick="console.log('Button clicked'); addSchedule();" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                        <i class="fas fa-plus mr-2"></i>Añadir Horario
+                    </button>
+                </div>
+                <div id="schedulesList" class="space-y-4">
+                    <!-- Los horarios se agregarán aquí dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Configuración de Notificaciones -->
+            <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Configuración de Notificaciones</h2>
+                
+                <!-- Notificaciones por Correo -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Notificaciones por Correo</h3>
+                        <div class="relative inline-block w-12 align-middle select-none">
+                            <input type="checkbox" id="emailNotif" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                            <label for="emailNotif" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Correo Electrónico
+                            </label>
+                            <input type="email" id="emailAddress" placeholder="ejemplo@correo.com"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-gray-700">
+                                Tipos de Alertas
+                            </label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600" checked>
+                                    <span class="ml-2 text-sm text-gray-700">Fallas críticas del sistema</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600" checked>
+                                    <span class="ml-2 text-sm text-gray-700">Niveles críticos de agua</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600">
+                                    <span class="ml-2 text-sm text-gray-700">Mantenimiento programado</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notificaciones por SMS -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Notificaciones por SMS</h3>
+                        <div class="relative inline-block w-12 align-middle select-none">
+                            <input type="checkbox" id="smsNotif" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                            <label for="smsNotif" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Número de Teléfono
+                            </label>
+                            <input type="tel" id="phoneNumber" placeholder="+1234567890"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-gray-700">
+                                Tipos de Alertas
+                            </label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600" checked>
+                                    <span class="ml-2 text-sm text-gray-700">Fallas críticas del sistema</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600" checked>
+                                    <span class="ml-2 text-sm text-gray-700">Niveles críticos de agua</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+                <div class="flex justify-end space-x-4">
+                    <button onclick="resetConfig()" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                        Restaurar Valores
+                    </button>
+                    <button onclick="saveConfig()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // All JavaScript functions and initialization in one place
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize date/time update
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+
+            // Add first schedule
+            addSchedule();
+
+            // Configure auto mode toggle
+            const autoModeToggle = document.getElementById('autoMode');
+            const autoStatus = document.getElementById('autoStatus');
+            
+            autoModeToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    autoStatus.textContent = 'Modo Automático Activado';
+                    autoStatus.classList.remove('text-green-600');
+                    autoStatus.classList.add('text-blue-600');
+                    document.getElementById('pumpToggle').disabled = true;
+                    document.getElementById('pumpToggle').classList.add('opacity-50');
+                } else {
+                    autoStatus.textContent = 'Modo Automático Desactivado';
+                    autoStatus.classList.remove('text-blue-600');
+                    autoStatus.classList.add('text-green-600');
+                    document.getElementById('pumpToggle').disabled = false;
+                    document.getElementById('pumpToggle').classList.remove('opacity-50');
+                }
+            });
+
+            // Configure threshold controls
+            const minLevel = document.getElementById('minLevel');
+            const maxLevel = document.getElementById('maxLevel');
+            const minLevelValue = document.getElementById('minLevelValue');
+            const maxLevelValue = document.getElementById('maxLevelValue');
+
+            minLevel.addEventListener('input', function() {
+                minLevelValue.textContent = this.value + '%';
+                if (parseInt(this.value) >= parseInt(maxLevel.value)) {
+                    maxLevel.value = parseInt(this.value) + 1;
+                    maxLevelValue.textContent = maxLevel.value + '%';
+                }
+            });
+
+            maxLevel.addEventListener('input', function() {
+                maxLevelValue.textContent = this.value + '%';
+                if (parseInt(this.value) <= parseInt(minLevel.value)) {
+                    minLevel.value = parseInt(this.value) - 1;
+                    minLevelValue.textContent = minLevel.value + '%';
+                }
+            });
+        });
+
+        // Utility Functions
+        function updateDateTime() {
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+        }
+
+        function generateScheduleId() {
+            return 'schedule_' + Date.now();
+        }
+
+        // Schedule Management Functions
+        function addSchedule() {
+            console.log('addSchedule function called');
+            const scheduleId = generateScheduleId();
+            console.log('Generated ID:', scheduleId);
+            
+            const schedulesList = document.getElementById('schedulesList');
+            console.log('Found schedulesList:', schedulesList);
+            
+            const scheduleDiv = document.createElement('div');
+            console.log('Created div element');
+            scheduleDiv.id = scheduleId;
+            scheduleDiv.className = 'p-4 border border-gray-200 rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow';
+            
+            scheduleDiv.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center space-x-3">
+                        <h3 class="text-lg font-medium text-gray-900">Horario ${schedulesList.children.length + 1}</h3>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="${scheduleId}_active" class="mr-2 h-4 w-4 text-blue-600" checked>
+                            <label for="${scheduleId}_active" class="text-sm text-gray-700">Activo</label>
+                        </div>
+                    </div>
+                    <button onclick="deleteSchedule('${scheduleId}')" class="text-red-600 hover:text-red-800 p-1 rounded-full hover:bg-red-50 transition-colors">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Hora de Inicio
+                        </label>
+                        <div class="relative">
+                            <input type="time" id="${scheduleId}_start" value="06:00"
+                                   class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <i class="fas fa-clock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Hora de Fin
+                        </label>
+                        <div class="relative">
+                            <input type="time" id="${scheduleId}_end" value="22:00"
+                                   class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <i class="fas fa-clock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Días de la Semana
+                    </label>
+                    <div class="flex flex-wrap gap-3">
+                        ${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => `
+                            <label class="inline-flex items-center bg-gray-50 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                                <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600" ${index < 5 ? 'checked' : ''}>
+                                <span class="ml-2 text-sm font-medium text-gray-700">${day}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            console.log('Adding div to schedulesList');
+            try {
+                schedulesList.appendChild(scheduleDiv);
+                console.log('Successfully added new schedule');
+                
+                // Add highlight animation
+                scheduleDiv.style.transition = 'background-color 0.3s ease';
+                scheduleDiv.style.backgroundColor = '#e6f0ff';
+                
+                // Scroll the new schedule into view
+                scheduleDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Remove highlight after animation
+                setTimeout(() => {
+                    scheduleDiv.style.backgroundColor = '';
+                }, 500);
+                
+            } catch (error) {
+                console.error('Error adding schedule:', error);
+            }
+        }
+
+        function deleteSchedule(scheduleId) {
+            if (confirm('¿Está seguro de que desea eliminar este horario?')) {
+                const schedule = document.getElementById(scheduleId);
+                schedule.remove();
+                
+                const schedules = document.querySelectorAll('#schedulesList > div');
+                schedules.forEach((schedule, index) => {
+                    const title = schedule.querySelector('h3');
+                    title.textContent = `Horario ${index + 1}`;
+                });
+            }
+        }
+
+        function saveSchedules() {
+            const schedules = [];
+            document.querySelectorAll('#schedulesList > div').forEach(scheduleDiv => {
+                const id = scheduleDiv.id;
+                schedules.push({
+                    id: id,
+                    active: document.getElementById(`${id}_active`).checked,
+                    startTime: document.getElementById(`${id}_start`).value,
+                    endTime: document.getElementById(`${id}_end`).value,
+                    days: Array.from(scheduleDiv.querySelectorAll('.flex-wrap input[type="checkbox"]'))
+                        .map(cb => cb.checked)
+                });
+            });
+            console.log('Horarios guardados:', schedules);
+            return schedules;
+        }
+
+        function resetSchedules() {
+            if (confirm('¿Está seguro de que desea restaurar los horarios por defecto?')) {
+                const schedulesList = document.getElementById('schedulesList');
+                schedulesList.innerHTML = '';
+                addSchedule();
+            }
+        }
+
+        // WebSocket connection
+        const ws = new WebSocket('ws://localhost:8000');
+        let isPumpOn = false;
+        
+        ws.onopen = () => {
+            console.log('✅ Conectado al servidor WebSocket');
+            document.getElementById('pumpStatus').textContent = 'Conectado';
+        };
+        
+        ws.onclose = () => {
+            console.log('❌ Desconectado del servidor WebSocket');
+            document.getElementById('pumpStatus').textContent = 'Desconectado';
+            document.getElementById('pumpStatus').classList.remove('text-green-600');
+            document.getElementById('pumpStatus').classList.add('text-red-600');
+        };
+        
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            
+            if (data.type === 'PUMP_STATE') {
+                isPumpOn = data.state === 'ENCENDIDA';
+                updatePumpUI();
+            }
+        };
+        
+        // Pump Control Functions
+        function togglePump() {
+            // Send command to server
+            ws.send(JSON.stringify({
+                type: 'TOGGLE_PUMP',
+                state: !isPumpOn
+            }));
+        }
+        
+        function updatePumpUI() {
+            const button = document.getElementById('pumpToggle');
+            const stateDisplay = document.getElementById('currentPumpState');
+            
+            if (isPumpOn) {
+                button.innerHTML = '<i class="fas fa-power-off"></i><span>Apagar Bomba</span>';
+                button.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                button.classList.add('bg-red-600', 'hover:bg-red-700');
+                stateDisplay.textContent = 'Encendida';
+                stateDisplay.classList.remove('text-green-600');
+                stateDisplay.classList.add('text-red-600');
+            } else {
+                button.innerHTML = '<i class="fas fa-power-off"></i><span>Encender Bomba</span>';
+                button.classList.remove('bg-red-600', 'hover:bg-red-700');
+                button.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                stateDisplay.textContent = 'Apagada';
+                stateDisplay.classList.remove('text-red-600');
+                stateDisplay.classList.add('text-green-600');
+            }
+        }
+
+        // Configuration Functions
+        function saveConfig() {
+            const config = {
+                autoMode: document.getElementById('autoMode').checked,
+                minLevel: document.getElementById('minLevel').value,
+                maxLevel: document.getElementById('maxLevel').value,
+                schedules: saveSchedules(),
+                emailNotifications: {
+                    enabled: document.getElementById('emailNotif').checked,
+                    email: document.getElementById('emailAddress').value,
+                    alerts: Array.from(document.querySelectorAll('#emailNotif ~ div input[type="checkbox"]'))
+                        .map(cb => ({ type: cb.nextElementSibling.textContent, enabled: cb.checked }))
+                },
+                smsNotifications: {
+                    enabled: document.getElementById('smsNotif').checked,
+                    phone: document.getElementById('phoneNumber').value,
+                    alerts: Array.from(document.querySelectorAll('#smsNotif ~ div input[type="checkbox"]'))
+                        .map(cb => ({ type: cb.nextElementSibling.textContent, enabled: cb.checked }))
+                }
+            };
+            
+            console.log('Configuración guardada:', config);
+            alert('Configuración guardada exitosamente');
+        }
+
+        function resetConfig() {
+            if (confirm('¿Está seguro de que desea restaurar los valores por defecto?')) {
+                const minLevel = document.getElementById('minLevel');
+                const maxLevel = document.getElementById('maxLevel');
+                const minLevelValue = document.getElementById('minLevelValue');
+                const maxLevelValue = document.getElementById('maxLevelValue');
+                const autoModeToggle = document.getElementById('autoMode');
+                const autoStatus = document.getElementById('autoStatus');
+
+                minLevel.value = '20';
+                maxLevel.value = '80';
+                minLevelValue.textContent = '20%';
+                maxLevelValue.textContent = '80%';
+                
+                autoModeToggle.checked = false;
+                autoStatus.textContent = 'Modo Automático Desactivado';
+                autoStatus.classList.remove('text-blue-600');
+                autoStatus.classList.add('text-green-600');
+                document.getElementById('pumpToggle').disabled = false;
+                document.getElementById('pumpToggle').classList.remove('opacity-50');
+                
+                document.getElementById('emailNotif').checked = false;
+                document.getElementById('smsNotif').checked = false;
+                document.getElementById('emailAddress').value = '';
+                document.getElementById('phoneNumber').value = '';
+                
+                document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                    if (!['autoMode', 'emailNotif', 'smsNotif'].includes(checkbox.id)) {
+                        checkbox.checked = false;
+                    }
+                });
+
+                resetSchedules();
+                alert('Valores restaurados exitosamente');
+            }
+        }
+    </script>
+</body>
+</html>
